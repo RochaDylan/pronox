@@ -7,6 +7,7 @@ use App\Models\Competition;
 use App\Models\Game;
 use App\Models\Group;
 use App\Models\GroupUser;
+use App\Models\Prediction;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -49,14 +50,14 @@ class DatabaseSeeder extends Seeder
         ]);
 
         Game::factory(8)->finished()->for($superLeague)->create();
-        Game::factory(2)->withoutScore()->for($superLeague)->create();  
-        Game::factory(1)->postponed()->for($superLeague)->create();      
+        Game::factory(2)->withoutScore()->for($superLeague)->create();
+        Game::factory(1)->postponed()->for($superLeague)->create();
         Game::factory(1)->live()->for($superLeague)->create();
         Game::factory(2)->today()->for($superLeague)->create();
-        Game::factory(6)->for($superLeague)->create();  
+        Game::factory(6)->for($superLeague)->create();
 
         Game::factory(5)->finished()->for($championsLeague)->create();
-        Game::factory(1)->postponed()->for($championsLeague)->create();  
+        Game::factory(1)->postponed()->for($championsLeague)->create();
         Game::factory(1)->today()->for($championsLeague)->create();
         Game::factory(6)->for($championsLeague)->create();
 
@@ -73,5 +74,16 @@ class DatabaseSeeder extends Seeder
             }
         });
 
+        $players = User::where('role', 'user')->get();
+        $finishedGames = Game::where('status', 'finished')->get();
+
+        foreach ($finishedGames as $game) {
+            foreach ($players as $player) {
+                Prediction::factory()->create([
+                    'user_id' => $player->id,
+                    'game_id' => $game->id,
+                ]);
+            }
+        }
     }
 }

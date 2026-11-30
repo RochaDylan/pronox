@@ -51,9 +51,9 @@ export interface Game {
     away_team_logo: string | null;
     status: 'scheduled' | 'live' | 'finished' | 'postponed' | 'cancelled';
     kickoff_at: string;
-    home_score: number;
-    away_score: number;
-    prediction_count?: number;
+    home_score: number | null;
+    away_score: number | null;
+    predictions_count?: number;
 }
 
 export interface Group {
@@ -66,4 +66,20 @@ export interface Group {
     created_by: number;
 }
 
+export interface GameStats {
+    home: number,
+    away: number,
+    draw: number,
+    exact: number,
+    points: number,
+    total: number
+}
+
+export interface Prediction {
+    id: number,
+    home_score: number,
+    away_score: number,
+    points: number | null,
+    user: User;
+}
 export type BreadcrumbItemType = BreadcrumbItem;

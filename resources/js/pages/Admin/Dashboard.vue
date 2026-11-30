@@ -52,7 +52,6 @@ const todoCount = computed(() => props.missingScore + props.postponed);
                     </span>
                 </div>
 
-                <!-- Matchs sans score final -->
                 <Link
                     v-if="missingScore > 0"
                     :href="route('admin.games', { status: 'finished' })"
@@ -69,7 +68,6 @@ const todoCount = computed(() => props.missingScore + props.postponed);
                     <PhCaretRight :size="18" class="shrink-0 text-[#8c8c8c]" />
                 </Link>
 
-                <!-- Matchs reportés -->
                 <Link
                     v-if="postponed > 0"
                     :href="route('admin.games', { status: 'postponed' })"
@@ -86,7 +84,6 @@ const todoCount = computed(() => props.missingScore + props.postponed);
                     <PhCaretRight :size="18" class="shrink-0 text-[#8c8c8c]" />
                 </Link>
 
-                <!-- Rien à traiter -->
                 <p v-if="todoCount === 0" class="border-t border-[#1f1f1f] py-3 text-[13.5px] font-[Barlow_Condensed] font-medium text-[#8c8c8c]">
                     Rien à traiter pour le moment.
                 </p>

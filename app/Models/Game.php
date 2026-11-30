@@ -27,5 +27,9 @@ class Game extends Model
     {
         return $this->belongsTo(Competition::class, 'competition_id');
     }
-   
+
+    public function predictions()
+    {
+        return $this->hasMany(Prediction::class, 'game_id');
+    }
 }

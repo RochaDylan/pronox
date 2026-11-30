@@ -1,63 +1,28 @@
 <script setup lang="ts">
-import { Game } from '@/types';
-import { Link } from '@inertiajs/vue3';
-import { PhCaretRight } from '@phosphor-icons/vue';
+import ActionButton from '@/components/ActionButton.vue';
+import { formatDate, formatTime } from '@/lib/date';
+import { gameStatus } from '@/lib/gameStatus';
+import type { Game } from '@/types';
+import { Link, router } from '@inertiajs/vue3';
+import { PhCaretRight, PhProhibit } from '@phosphor-icons/vue';
 import { computed } from 'vue';
 
 const props = defineProps<{
     game: Game;
 }>();
 
-const statusStyles = {
-    scheduled: {
-        border: 'border-[#262626]',
-        badge: 'border border-[#8C8C8C] text-[#8C8C8C]',
-        label: '',
-    },
-    live: {
-        border: 'border-[#C8F25C]',
-        badge: 'text-[#C8F25C]',
-        label: '● En direct',
-    },
-    finished: {
-        border: 'border-[#262626]',
-        badge: 'border border-[#C8F25C] text-[#C8F25C]',
-        label: 'Terminé',
-    },
-    postponed: {
-        border: 'border-[#FF8A3D]',
-        badge: 'border border-[#FF8A3D] text-[#FF8A3D]',
-        label: 'Reporté',
-    },
-    cancelled: {
-        border: 'border-[#262626]',
-        badge: 'border border-[#8C8C8C] text-[#8C8C8C]',
-        label: 'Annulé',
-    },
-};
-
-const style = computed(() => statusStyles[props.game.status]);
+const style = computed(() => gameStatus[props.game.status]);
 
 const hasScore = computed(() => props.game.home_score !== null && props.game.away_score !== null);
 
-const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-
-    const day = date.toLocaleDateString('fr-CH', {
-        day: '2-digit',
-        month: '2-digit',
-        timeZone: 'Europe/Zurich',
-    });
-
-    return `${day} · ${formatTime(dateString)}`;
-};
-
-const formatTime = (dateString: string) => {
-    return new Date(dateString).toLocaleTimeString('fr-CH', {
-        hour: '2-digit',
-        minute: '2-digit',
-        timeZone: 'Europe/Zurich',
-    });
+const cancelGame = () => {
+    router.patch(
+        route('admin.games.cancel', { game: props.game.id }),
+        {},
+        {
+            preserveScroll: true,
+        },
+    );
 };
 </script>
 
@@ -69,7 +34,7 @@ const formatTime = (dateString: string) => {
                 class="rounded-[4px] px-2 py-[3px] font-['Barlow_Condensed'] text-[12.5px] font-bold uppercase tracking-[0.75px]"
                 :class="style.badge"
             >
-                {{ style.label || formatDate(game.kickoff_at) }}
+                {{ game.status === 'scheduled' ? formatDate(game.kickoff_at) : style.label }}
             </span>
         </div>
 
@@ -104,8 +69,13 @@ const formatTime = (dateString: string) => {
             </div>
         </div>
 
+        <ActionButton v-if="game.status === 'postponed'" variant="dangerCancel" @click="cancelGame">
+            <PhProhibit :size="15" weight="bold" />
+            Annuler le match
+        </ActionButton>
+
         <div class="flex items-center justify-between font-['Barlow_Condensed'] text-[13.5px]">
-            <span class="font-medium text-[#8C8C8C]">{{ game.prediction_count ?? 0 }} pronostics</span>
+            <span class="font-medium text-[#8C8C8C]">{{ game.predictions_count ?? 0 }} pronostics</span>
 
             <Link :href="route('admin.games.show', { game: game.id })" class="flex items-center gap-0.5 font-semibold text-[#C8F25C]">
                 Détails
