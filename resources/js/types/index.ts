@@ -35,9 +35,15 @@ export interface User {
     email: string;
     avatar?: string;
     role: 'admin' | 'user';
+    points: number;
+    predictions_count?: number;
     email_verified_at: string | null;
     created_at: string;
     updated_at: string;
+    pivot?: {
+        role: 'admin' | 'member';
+        points: number;
+    };
 }
 
 export interface Game {
@@ -60,10 +66,18 @@ export interface Group {
     id: number;
     name: string;
     description: string | null;
-    visibility: string;
+    visibility: 'public' | 'private';
     invitation_code: string;
     competition_id: number;
-    created_by: number;
+    created_at: string;
+    pivot?: {
+        role: 'admin' | 'member';
+        points: number;
+    };
+    users_count?: number;
+    competition?: Competition;
+    creator?: User;
+    users?: User[];
 }
 
 export interface GameStats {
@@ -81,5 +95,20 @@ export interface Prediction {
     away_score: number,
     points: number | null,
     user: User;
+}
+
+export interface UserPredictions {
+    id: number,
+    home_score: number,
+    away_score: number,
+    points: number | null,
+    game: Game;
+}
+
+export interface Competition {
+    id: number;
+    name: string;
+    country: string;
+    games_count?: number;
 }
 export type BreadcrumbItemType = BreadcrumbItem;

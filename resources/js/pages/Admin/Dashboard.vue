@@ -23,10 +23,8 @@ const todoCount = computed(() => props.missingScore + props.postponed);
     <AdminLayout>
         <div>
             <header class="flex items-center gap-3 p-5">
-                <div class="flex min-w-0 flex-1 flex-col gap-0.5 py-5">
-                    <h1 class="text-[27.5px] font-[Barlow_Condensed] font-bold uppercase leading-tight tracking-[0.55px] text-[#f2f2f2]">
-                        Administration
-                    </h1>
+                <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <h1 class="text-[27.5px] font-[Barlow_Condensed] font-bold uppercase tracking-[0.55px] text-[#f2f2f2]">Administration</h1>
                     <p class="tracking font-[Doto] text-[11.5px] font-bold text-[#C4C4C4]">Connecté en tant qu'admin</p>
                 </div>
                 <Link
@@ -106,7 +104,7 @@ const todoCount = computed(() => props.missingScore + props.postponed);
                     :icon="PhUsersThree"
                     :href="route('admin.groups')"
                 />
-                <StatTile label="Competitions" :value="competitions" hint="Importé via l'API" :icon="PhTrophy" href="" />
+                <StatTile label="Competitions" :value="competitions" hint="Importé via l'API" :icon="PhTrophy" :href="route('admin.competitions')" />
             </div>
         </div>
     </AdminLayout>

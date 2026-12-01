@@ -10,15 +10,15 @@ use Inertia\Inertia;
 
 class GameController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
-        $status = $request->query('status', 'upcoming');
-        $search = $request->query('search');
+        $status = request()->query('status', 'upcoming');
+        $search = request()->query('search');
 
         $filters = [
-            'upcoming'  => fn($query) => $query->where('status', 'scheduled')->orderBy('kickoff_at'),
-            'today'     => fn($query) => $query->whereDate('kickoff_at', today())->orderBy('kickoff_at'),
-            'finished'  => fn($query) => $query->where('status', 'finished')->orderByDesc('kickoff_at'),
+            'upcoming' => fn($query) => $query->where('status', 'scheduled')->orderBy('kickoff_at'),
+            'today' => fn($query) => $query->whereDate('kickoff_at', today())->orderBy('kickoff_at'),
+            'finished' => fn($query) => $query->where('status', 'finished')->orderByDesc('kickoff_at'),
             'postponed' => fn($query) => $query->where('status', 'postponed')->orderByDesc('kickoff_at'),
         ];
 
@@ -54,7 +54,6 @@ class GameController extends Controller
         $points = $predictions->sum('points');
         $total = $predictions->count();
 
-
         return Inertia::render('Admin/DetailGame', [
             'game' => $game,
             'stats' => [
@@ -63,9 +62,9 @@ class GameController extends Controller
                 'draw' => $draw,
                 'exact' => $exact,
                 'points' => $points,
-                'total' => $total
+                'total' => $total,
             ],
-            'predictions' => $predictions
+            'predictions' => $predictions,
         ]);
     }
 
@@ -89,6 +88,7 @@ class GameController extends Controller
     public function recalculate(Game $game)
     {
         $this->recalculatePoints($game);
+
         return back();
     }
 

@@ -18,3 +18,12 @@ export const formatTime = (dateString: string) => {
         timeZone: 'Europe/Zurich',
     });
 };
+
+export const formatFullDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('fr-CH', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        timeZone: 'Europe/Zurich',
+    });
+};

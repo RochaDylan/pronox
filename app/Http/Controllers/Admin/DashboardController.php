@@ -3,13 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
-use App\Models\Group;
-use App\Models\Game;
 use App\Models\Competition;
-
-
-use Illuminate\Http\Request;
+use App\Models\Game;
+use App\Models\Group;
+use App\Models\User;
 use Inertia\Inertia;
 
 class DashboardController extends Controller
@@ -19,6 +16,7 @@ class DashboardController extends Controller
 
         $missingScore = Game::where('status', 'finished')->whereNull('home_score')->count();
         $postponed = Game::where('status', 'postponed')->orderBy('kickoff_at')->get(['home_team', 'away_team']);
+
         return Inertia::render('Admin/Dashboard', [
             'users' => User::count(),
 

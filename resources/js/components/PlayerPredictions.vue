@@ -3,7 +3,7 @@ import PointsBadge from '@/components/PointsBadge.vue';
 import { getInitials } from '@/composables/useInitials';
 import type { Prediction } from '@/types';
 
-const props = defineProps<{
+defineProps<{
     predictions: Prediction[];
 }>();
 </script>

@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class Prediction extends Model
 {
@@ -33,7 +33,7 @@ class Prediction extends Model
             'exact' => 4,
             'home_goals' => 2,
             'away_goals' => 2,
-            'goal_difference' => 2
+            'goal_difference' => 2,
         ];
 
         $rules = [
@@ -60,7 +60,7 @@ class Prediction extends Model
         return [
             'home_score' => 'integer',
             'away_score' => 'integer',
-            'points' => 'integer'
+            'points' => 'integer',
         ];
     }
 }
