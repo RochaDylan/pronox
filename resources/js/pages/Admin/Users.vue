@@ -46,7 +46,6 @@ const filters = [
     <AdminLayout>
         <div class="flex flex-col gap-4 p-5">
             <PageHeader title="Utilisateurs" :subtitle="`${users.length} inscrits`" />
-
             <div class="flex items-center gap-2.5 rounded-[6px] border border-[#262626] bg-[#131313] px-3.5 py-[13px]">
                 <PhMagnifyingGlass :size="18" class="shrink-0 text-[#8C8C8C]" />
                 <input
@@ -59,9 +58,7 @@ const filters = [
 
             <FilterTabs :tabs="filters" :active="status" route-name="admin.users" :params="{ search }" />
 
-            <div class="flex flex-col gap-[14px]">
-                <UserCard v-for="user in users" :key="user.id" :user="user" />
-            </div>
+            <UserCard v-for="user in users" :key="user.id" :user="user" :href="route('admin.users.show', { user: user.id })" />
             <div v-if="users.length === 0" class="flex flex-1 items-center justify-center">
                 <p class="py-8 text-center font-['Barlow_Condensed'] text-[15px] font-medium text-[#8C8C8C]">Aucun utilisateur trouvé</p>
             </div>

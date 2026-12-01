@@ -1,14 +1,18 @@
 <script setup lang="ts">
 import ActionMenu from '@/components/ActionMenu.vue';
 import ActionMenuItem from '@/components/ActionMenuItem.vue';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import { getInitials } from '@/composables/useInitials';
 import type { Group } from '@/types';
 import { router } from '@inertiajs/vue3';
 import { PhInfo, PhTrash } from '@phosphor-icons/vue';
+import { ref } from 'vue';
 
 const props = defineProps<{
     group: Group;
 }>();
+
+const confirmOpen = ref(false);
 
 const deleteGroup = () => {
     router.delete(route('admin.groups.destroy', { group: props.group.id }), {
@@ -37,10 +41,17 @@ const deleteGroup = () => {
                 <PhInfo :size="17" weight="bold" />
                 Détails du groupe
             </ActionMenuItem>
-            <ActionMenuItem danger @select="deleteGroup">
+            <ActionMenuItem danger @select="confirmOpen = true">
                 <PhTrash :size="17" weight="bold" />
                 Supprimer le groupe
             </ActionMenuItem>
         </ActionMenu>
+
+        <ConfirmDialog
+            v-model:open="confirmOpen"
+            title="Supprimer ce groupe ?"
+            :description="`Le groupe ${group.name} et son classement seront supprimés définitivement.`"
+            @confirm="deleteGroup"
+        />
     </div>
 </template>

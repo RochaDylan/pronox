@@ -1,14 +1,18 @@
 <script setup lang="ts">
 import ActionMenu from '@/components/ActionMenu.vue';
 import ActionMenuItem from '@/components/ActionMenuItem.vue';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import { getInitials } from '@/composables/useInitials';
 import type { User } from '@/types';
 import { router, usePage } from '@inertiajs/vue3';
 import { PhInfo, PhTrash } from '@phosphor-icons/vue';
+import { ref } from 'vue';
 
 const props = defineProps<{
     user: User;
 }>();
+
+const confirmOpen = ref(false);
 
 const authUser = usePage<{ auth: { user: User } }>().props.auth.user;
 
@@ -43,10 +47,17 @@ const deleteUser = () => {
                 Détails du joueur
             </ActionMenuItem>
 
-            <ActionMenuItem danger @select="deleteUser">
+            <ActionMenuItem danger @select="confirmOpen = true">
                 <PhTrash :size="17" weight="bold" />
                 Supprimer
             </ActionMenuItem>
         </ActionMenu>
+
+        <ConfirmDialog
+            v-model:open="confirmOpen"
+            title="Supprimer ce joueur ?"
+            :description="`${user.name} et tous ses pronostics seront supprimés définitivement.`"
+            @confirm="deleteUser"
+        />
     </div>
 </template>

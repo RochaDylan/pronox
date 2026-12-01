@@ -7,6 +7,7 @@ use App\Models\Game;
 use App\Models\GroupUser;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\DB;
 
 class GameController extends Controller
 {
@@ -94,18 +95,22 @@ class GameController extends Controller
 
     private function recalculatePoints(Game $game): void
     {
-        foreach ($game->predictions as $prediction) {
+        DB::transaction(function () use ($game) {
+            foreach ($game->predictions as $prediction) {
 
-            $oldPoints = $prediction->points ?? 0;
-            $newPoints = $prediction->calculatePoints($game);
-            $difference = $newPoints - $oldPoints;
+                $oldPoints = $prediction->points ?? 0;
+                $newPoints = $prediction->calculatePoints($game);
+                $difference = $newPoints - $oldPoints;
 
-            $prediction->points = $newPoints;
-            $prediction->save();
+                $prediction->points = $newPoints;
+                $prediction->save();
 
-            $prediction->user->increment('points', $difference);
-            GroupUser::where('user_id', $prediction->user_id)->increment('points', $difference);
-        }
+                $prediction->user->increment('points', $difference);
+                GroupUser::where('user_id', $prediction->user_id)
+                    ->whereHas('group', fn($query) => $query->where('competition_id', $game->competition_id)->orWhereNull('competition_id'))
+                    ->increment('points', $difference);
+            }
+        });
     }
 
     public function cancel(Game $game)
