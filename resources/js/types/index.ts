@@ -111,4 +111,13 @@ export interface Competition {
     country: string;
     games_count?: number;
 }
+
+export interface Paginated<T> {
+    data: T[];
+    current_page: number;
+    last_page: number;
+    prev_page_url: string | null;
+    next_page_url: string | null;
+    total: number;
+}
 export type BreadcrumbItemType = BreadcrumbItem;

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ActionButton from '@/components/ActionButton.vue';
+import { getInitials } from '@/composables/useInitials';
 import { formatDate, formatTime } from '@/lib/date';
 import { gameStatus } from '@/lib/gameStatus';
 import type { Game } from '@/types';
@@ -40,12 +41,12 @@ const cancelGame = () => {
 
         <div class="flex items-center gap-2">
             <div class="flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center">
-                <div class="flex size-11 items-center justify-center rounded-full bg-[#1F1F1F] font-['Barlow_Condensed'] text-[13px] font-bold">
-                    {{ game.home_team_logo }}
+                <div class="flex size-[52px] items-center justify-center rounded-full bg-[#1F1F1F] font-['Barlow_Condensed'] text-[15px] font-bold">
+                    <img v-if="game.home_team_logo" :src="game.home_team_logo" :alt="game.home_team" class="size-3/5 object-contain" />
+                    <template v-else>{{ getInitials(game.home_team) }}</template>
                 </div>
-                <span class="font-['Barlow_Condensed'] text-[15px] font-semibold">{{ game.home_team }}</span>
+                <span class="font-['Barlow_Condensed'] text-base font-semibold">{{ game.home_team }}</span>
             </div>
-
             <div v-if="hasScore" class="flex items-center gap-2">
                 <div class="flex h-14 w-12 items-center justify-center rounded-[6px] bg-[#0A0A0A] font-['Doto'] text-[26px] font-black">
                     {{ game.home_score }}
@@ -62,10 +63,11 @@ const cancelGame = () => {
             </div>
 
             <div class="flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center">
-                <div class="flex size-11 items-center justify-center rounded-full bg-[#1F1F1F] font-['Barlow_Condensed'] text-[13px] font-bold">
-                    {{ game.away_team_logo }}
+                <div class="flex size-[52px] items-center justify-center rounded-full bg-[#1F1F1F] font-['Barlow_Condensed'] text-[15px] font-bold">
+                    <img v-if="game.away_team_logo" :src="game.away_team_logo" :alt="game.away_team" class="size-3/5 object-contain" />
+                    <template v-else>{{ getInitials(game.away_team) }}</template>
                 </div>
-                <span class="font-['Barlow_Condensed'] text-[15px] font-semibold">{{ game.away_team }}</span>
+                <span class="font-['Barlow_Condensed'] text-base font-semibold">{{ game.away_team }}</span>
             </div>
         </div>
 

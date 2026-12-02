@@ -24,8 +24,8 @@ class GroupFactory extends Factory
             'description' => $this->faker->paragraph(),
             'visibility' => $this->faker->randomElement(['public', 'private']),
             'invitation_code' => $this->faker->unique()->regexify('[A-Z0-9]{8}'),
-            'competition_id' => Competition::factory(),
-            'created_by' => User::factory(),
+            'competition_id' => Competition::inRandomOrder()->value('id') ?? Competition::factory(),
+            'created_by' => User::inRandomOrder()->value('id') ?? User::factory(),
         ];
     }
 }

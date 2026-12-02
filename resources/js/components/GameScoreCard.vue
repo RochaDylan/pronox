@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ActionButton from '@/components/ActionButton.vue';
+import { getInitials } from '@/composables/useInitials';
 import { formatDate } from '@/lib/date';
 import { gameStatus } from '@/lib/gameStatus';
 import type { Game } from '@/types';
@@ -77,7 +78,8 @@ const submitScore = () => {
         <div class="flex items-center gap-2">
             <div class="flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center">
                 <div class="flex size-[52px] items-center justify-center rounded-full bg-[#1F1F1F] font-['Barlow_Condensed'] text-[15px] font-bold">
-                    {{ game.home_team_logo }}
+                    <img v-if="game.home_team_logo" :src="game.home_team_logo" :alt="game.home_team" class="size-3/5 object-contain" />
+                    <template v-else>{{ getInitials(game.home_team) }}</template>
                 </div>
                 <span class="font-['Barlow_Condensed'] text-base font-semibold">{{ game.home_team }}</span>
             </div>
@@ -116,7 +118,8 @@ const submitScore = () => {
 
             <div class="flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center">
                 <div class="flex size-[52px] items-center justify-center rounded-full bg-[#1F1F1F] font-['Barlow_Condensed'] text-[15px] font-bold">
-                    {{ game.away_team_logo }}
+                    <img v-if="game.away_team_logo" :src="game.away_team_logo" :alt="game.away_team" class="size-3/5 object-contain" />
+                    <template v-else>{{ getInitials(game.away_team) }}</template>
                 </div>
                 <span class="font-['Barlow_Condensed'] text-base font-semibold">{{ game.away_team }}</span>
             </div>

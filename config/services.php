@@ -34,5 +34,9 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+    'football-data' => [
+        'key' => env('FOOTBALL_DATA_KEY'),
+        'host' => env('FOOTBALL_DATA_HOST'),
+    ],
 
 ];

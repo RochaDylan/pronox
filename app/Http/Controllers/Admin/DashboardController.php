@@ -29,6 +29,7 @@ class DashboardController extends Controller
             'groupsThisWeek' => Group::where('created_at', '>=', now()->startOfWeek())->count(),
 
             'competitions' => Competition::count(),
+
         ]);
     }
 }

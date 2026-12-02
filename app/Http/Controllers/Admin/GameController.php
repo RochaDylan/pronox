@@ -4,10 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Game;
-use App\Models\GroupUser;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Artisan;
 
 class GameController extends Controller
 {
@@ -25,17 +24,20 @@ class GameController extends Controller
 
         $query = Game::with('competition')->withCount('predictions');
 
+
         $applyFilter = $filters[$status] ?? $filters['upcoming'];
         $applyFilter($query);
 
         if ($search) {
             $query->where(function ($query) use ($search) {
-                $query->where('home_team', 'like', "%{$search}%")->orWhere('away_team', 'like', "%{$search}%");
+                $query->where('home_team', 'like', "%{$search}%")->orWhere('away_team', 'like', "%{$search}%")->orWhereHas('competition', function ($query) use ($search) {
+                    $query->where('name', 'like', "%{$search}%");
+                });
             });
         }
 
         return Inertia::render('Admin/Games', [
-            'games' => $query->get(),
+            'games' => $query->paginate(10)->withQueryString(),
             'status' => $status,
             'search' => $search,
             'upcomingGames' => Game::where('kickoff_at', '>', now())->count(),
@@ -80,38 +82,20 @@ class GameController extends Controller
         $game->away_score = $request->away_score;
         $game->status = 'finished';
 
+        $game->recalculatePoints();
+
         $game->save();
-        $this->recalculatePoints($game);
 
         return back();
     }
 
     public function recalculate(Game $game)
     {
-        $this->recalculatePoints($game);
-
+        $game->recalculatePoints();
         return back();
     }
 
-    private function recalculatePoints(Game $game): void
-    {
-        DB::transaction(function () use ($game) {
-            foreach ($game->predictions as $prediction) {
 
-                $oldPoints = $prediction->points ?? 0;
-                $newPoints = $prediction->calculatePoints($game);
-                $difference = $newPoints - $oldPoints;
-
-                $prediction->points = $newPoints;
-                $prediction->save();
-
-                $prediction->user->increment('points', $difference);
-                GroupUser::where('user_id', $prediction->user_id)
-                    ->whereHas('group', fn($query) => $query->where('competition_id', $game->competition_id)->orWhereNull('competition_id'))
-                    ->increment('points', $difference);
-            }
-        });
-    }
 
     public function cancel(Game $game)
     {
@@ -119,6 +103,14 @@ class GameController extends Controller
 
         $game->status = 'cancelled';
         $game->save();
+
+        return back();
+    }
+
+    public function sync()
+    {
+        Artisan::call('games:sync');
+
 
         return back();
     }

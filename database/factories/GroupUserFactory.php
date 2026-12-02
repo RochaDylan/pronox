@@ -23,7 +23,7 @@ class GroupUserFactory extends Factory
             'group_id' => Group::factory(),
             'user_id' => User::factory(),
             'role' => $this->faker->randomElement(['member', 'admin']),
-            'points' => $this->faker->numberBetween(0, 100),
+            'points' => 0,
             'joined_at' => $this->faker->dateTimeBetween('-1 year', 'now'),
         ];
     }

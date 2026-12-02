@@ -11,6 +11,7 @@ Route::middleware(['auth', 'verified', 'can:admin'])->prefix('admin')->name('adm
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/games', [GameController::class, 'index'])->name('games');
+    Route::post('/games/sync', [GameController::class, 'sync'])->name('games.sync');
     Route::get('/games/{game}', [GameController::class, 'show'])->name('games.show');
     Route::patch('/games/{game}/score', [GameController::class, 'updateScore'])->name('games.score');
     Route::post('/games/{game}/recalculate', [GameController::class, 'recalculate'])->name('games.recalculate');

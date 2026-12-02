@@ -1,9 +1,21 @@
 <script setup lang="ts">
+import ActionButton from '@/components/ActionButton.vue';
 import StatTile from '@/components/StatTile.vue';
 import AdminLayout from '@/layouts/AdminLayout.vue';
-import { Link } from '@inertiajs/vue3';
-import { PhCaretRight, PhClock, PhSignOut, PhSoccerBall, PhTrophy, PhUsers, PhUsersThree, PhWarning } from '@phosphor-icons/vue';
-import { computed } from 'vue';
+import { Link, router } from '@inertiajs/vue3';
+import {
+    PhArrowsClockwise,
+    PhCaretRight,
+    PhCheck,
+    PhClock,
+    PhSignOut,
+    PhSoccerBall,
+    PhTrophy,
+    PhUsers,
+    PhUsersThree,
+    PhWarning,
+} from '@phosphor-icons/vue';
+import { computed, ref } from 'vue';
 
 const props = defineProps<{
     users: number;
@@ -17,6 +29,31 @@ const props = defineProps<{
 }>();
 
 const todoCount = computed(() => props.missingScore + props.postponed);
+
+const isSyncing = ref(false);
+const isSynced = ref(false);
+
+const syncGames = () => {
+    router.post(
+        route('admin.games.sync'),
+        {},
+        {
+            preserveScroll: true,
+            onStart: () => {
+                isSyncing.value = true;
+            },
+            onFinish: () => {
+                isSyncing.value = false;
+            },
+            onSuccess: () => {
+                isSynced.value = true;
+                setTimeout(() => {
+                    isSynced.value = false;
+                }, 2000);
+            },
+        },
+    );
+};
 </script>
 
 <template>
@@ -85,6 +122,19 @@ const todoCount = computed(() => props.missingScore + props.postponed);
                 <p v-if="todoCount === 0" class="border-t border-[#1f1f1f] py-3 text-[13.5px] font-[Barlow_Condensed] font-medium text-[#8c8c8c]">
                     Rien à traiter pour le moment.
                 </p>
+
+                <div class="flex border-t border-[#1f1f1f] py-3">
+                    <ActionButton :variant="isSynced ? 'success' : 'default'" :disabled="isSyncing" @click="syncGames">
+                        <template v-if="isSynced">
+                            <PhCheck :size="15" weight="bold" />
+                            Matchs synchronisés
+                        </template>
+                        <template v-else>
+                            <PhArrowsClockwise :size="15" weight="bold" :class="{ 'animate-spin': isSyncing }" />
+                            {{ isSyncing ? 'Synchronisation…' : 'Synchroniser les matchs' }}
+                        </template>
+                    </ActionButton>
+                </div>
             </section>
 
             <div class="mt-5 px-5 font-[Doto] text-[#C4C4C4]">Gestion</div>
