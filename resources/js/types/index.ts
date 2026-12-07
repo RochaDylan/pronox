@@ -46,6 +46,12 @@ export interface User {
     };
 }
 
+export interface UserStats {
+    points: number,
+    rank: number,
+    exactScore: number,
+}
+
 export interface Game {
     id: number,
     api_id: number;
@@ -59,6 +65,7 @@ export interface Game {
     kickoff_at: string;
     home_score: number | null;
     away_score: number | null;
+    predictions?: Prediction[];
     predictions_count?: number;
 }
 
@@ -94,7 +101,7 @@ export interface Prediction {
     home_score: number,
     away_score: number,
     points: number | null,
-    user: User;
+    user?: User;
 }
 
 export interface UserPredictions {

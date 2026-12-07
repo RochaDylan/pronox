@@ -53,4 +53,11 @@ class Game extends Model
             }
         });
     }
+
+    protected function casts(): array
+    {
+        return [
+            'kickoff_at' => 'datetime',
+        ];
+    }
 }
