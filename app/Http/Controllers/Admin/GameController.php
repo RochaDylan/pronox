@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Game;
+use App\Services\PointsService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Artisan;
@@ -71,7 +72,7 @@ class GameController extends Controller
         ]);
     }
 
-    public function updateScore(Request $request, Game $game)
+    public function updateScore(Request $request, Game $game, PointsService $points)
     {
         $request->validate([
             'home_score' => ['required', 'integer', 'min:0'],
@@ -82,16 +83,16 @@ class GameController extends Controller
         $game->away_score = $request->away_score;
         $game->status = 'finished';
 
-        $game->recalculatePoints();
-
         $game->save();
+        $points->recalculate($game);
+
 
         return back();
     }
 
-    public function recalculate(Game $game)
+    public function recalculate(Game $game, PointsService $points)
     {
-        $game->recalculatePoints();
+        $points->recalculate($game);
         return back();
     }
 

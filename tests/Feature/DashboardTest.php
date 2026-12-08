@@ -1,27 +1,23 @@
 <?php
 
-namespace Tests\Feature;
-
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
 
-class DashboardTest extends TestCase
-{
-    use RefreshDatabase;
+use function Pest\Laravel\{actingAs, get};
 
-    public function test_guests_are_redirected_to_the_login_page()
-    {
-        $response = $this->get('/dashboard');
-        $response->assertRedirect('/login');
-    }
+describe('Redirection du tableau de bord', function () {
+    it('redirige un visiteur vers la connexion', function () {
+        get('/dashboard')->assertRedirect('/login');
+    });
 
-    public function test_authenticated_users_can_visit_the_dashboard()
-    {
-        $user = User::factory()->create();
-        $this->actingAs($user);
+    it('redirige un joueur vers ses matchs', function () {
+        $user = User::factory()->create(['role' => 'user']);
 
-        $response = $this->get('/dashboard');
-        $response->assertStatus(200);
-    }
-}
+        actingAs($user)->get('/dashboard')->assertRedirect(route('user.games'));
+    });
+
+    it('redirige un admin vers son tableau de bord', function () {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        actingAs($admin)->get('/dashboard')->assertRedirect(route('admin.dashboard'));
+    });
+});

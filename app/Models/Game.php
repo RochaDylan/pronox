@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
 
 class Game extends Model
 {
@@ -32,26 +31,6 @@ class Game extends Model
     public function predictions()
     {
         return $this->hasMany(Prediction::class, 'game_id');
-    }
-
-    public function recalculatePoints(): void
-    {
-        DB::transaction(function () {
-            foreach ($this->predictions as $prediction) {
-
-                $oldPoints = $prediction->points ?? 0;
-                $newPoints = $prediction->calculatePoints($this);
-                $difference = $newPoints - $oldPoints;
-
-                $prediction->points = $newPoints;
-                $prediction->save();
-
-                $prediction->user->increment('points', $difference);
-                GroupUser::where('user_id', $prediction->user_id)
-                    ->whereHas('group', fn($query) => $query->where('competition_id', $this->competition_id)->orWhereNull('competition_id'))
-                    ->increment('points', $difference);
-            }
-        });
     }
 
     protected function casts(): array

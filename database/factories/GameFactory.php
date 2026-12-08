@@ -20,6 +20,7 @@ class GameFactory extends Factory
     {
         $teams = fake()->randomElements(
             ['FC Bâle', 'Young Boys', 'Servette', 'Lugano', 'FC Zurich', 'Lausanne-Sport', 'St-Gall', 'Sion'],
+            2,
         );
 
         return [

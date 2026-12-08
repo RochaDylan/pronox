@@ -6,6 +6,7 @@ use Illuminate\Console\Command;
 use App\Services\FootballDataService;
 use App\Models\Game;
 use App\Models\Competition;
+use App\Services\PointsService;
 
 class SyncGames extends Command
 {
@@ -26,7 +27,7 @@ class SyncGames extends Command
     /**
      * Execute the console command.
      */
-    public function handle(FootballDataService $api)
+    public function handle(FootballDataService $api, PointsService $points)
     {
         $codes = ['PL', 'CL', 'PD'];
         $status = [
@@ -65,7 +66,7 @@ class SyncGames extends Command
                 );
 
                 if ($game->status === 'finished' && $game->wasChanged(['home_score', 'away_score', 'status'])) {
-                    $game->recalculatePoints();
+                    $points->recalculate($game);
                 }
             }
 

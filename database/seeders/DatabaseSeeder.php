@@ -7,6 +7,7 @@ use App\Models\Game;
 use App\Models\Group;
 use App\Models\GroupUser;
 use App\Models\Prediction;
+use App\Services\PointsService;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Artisan;
@@ -16,7 +17,7 @@ class DatabaseSeeder extends Seeder
     /**
      * Seed the application's database.
      */
-    public function run(): void
+    public function run(PointsService $points): void
     {
         // User::factory(10)->create();
 
@@ -63,7 +64,7 @@ class DatabaseSeeder extends Seeder
                 ]);
             }
 
-            $game->recalculatePoints();
+            $points->recalculate($game);
         }
     }
 }
