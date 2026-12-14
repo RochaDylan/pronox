@@ -16,11 +16,23 @@ const props = defineProps<{
     competitions: Competition[];
     competition: string | null;
     stats: UserStats;
+    status: string;
 }>();
 
 const user = usePage<{ auth: { user: User } }>().props.auth.user;
 
 const tabs = computed(() => [{ key: '', label: 'Tous' }, ...props.competitions.map((c) => ({ key: String(c.id), label: c.name }))]);
+
+const statusTabs = [
+    {
+        key: 'upcoming',
+        label: 'À venir',
+    },
+    {
+        key: 'finished',
+        label: 'Terminés',
+    },
+];
 </script>
 
 <template>
@@ -48,7 +60,8 @@ const tabs = computed(() => [{ key: '', label: 'Tous' }, ...props.competitions.m
 
             <h1 class="font-['Barlow_Condensed'] text-[20px] font-bold uppercase tracking-[0.4px]">Pronostics disponibles</h1>
 
-            <FilterTabs :tabs="tabs" :active="competition ?? ''" route-name="user.games" param-name="competition" />
+            <FilterTabs :tabs="tabs" :active="competition ?? ''" route-name="user.games" param-name="competition" :params="{ status }" />
+            <FilterTabs :tabs="statusTabs" :active="status" route-name="user.games" :params="{ competition }" />
 
             <div class="flex flex-col gap-3">
                 <PredictionCard v-for="game in games.data" :key="game.id" :game="game" />

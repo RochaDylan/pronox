@@ -16,12 +16,24 @@ class GameController extends Controller
         $user = User::findOrFail(Auth::id());
 
         $competition = request()->query('competition');
+        $status = request()->query('status', 'upcoming');
+
+        $filters = [
+            'upcoming' => fn($query) => $query->where('status', 'scheduled')->where('kickoff_at', '>', now())->orderBy('kickoff_at'),
+            'finished' => fn($query) => $query->where('status', 'finished')->whereHas('predictions',  fn($q) => $q->where('user_id', $user->id))->orderByDesc('kickoff_at'),
+        ];
+
+
 
         $query = Game::with([
             'competition',
             'predictions' => fn($query) =>
             $query->where('user_id', $user->id),
-        ])->where('status', 'scheduled')->where('kickoff_at', '>', now())->orderBy('kickoff_at');
+        ]);
+
+
+        $applyFilter = $filters[$status] ?? $filters['upcoming'];
+        $applyFilter($query);
 
         if ($competition) {
             $query->where('competition_id', $competition);
@@ -31,12 +43,8 @@ class GameController extends Controller
             'games' => $query->paginate(10)->withQueryString(),
             'competitions' => Competition::orderBy('name')->get(['id', 'name']),
             'competition' => $competition,
-            'stats' => [
-                'points' => $user->points,
-                'rank' => User::where('points', '>', $user->points)->count() + 1,
-                'exactScore' => $user->predictions()->where('points', 10)->count(),
-            ],
-
+            'stats' => $user->stats(),
+            'status' => $status,
         ]);
     }
 }

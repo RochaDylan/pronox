@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ActionButton from '@/components/ActionButton.vue';
+import PointsBadge from '@/components/PointsBadge.vue';
 import { getInitials } from '@/composables/useInitials';
 import { formatDate } from '@/lib/date';
 import type { Game } from '@/types';
@@ -14,6 +15,8 @@ const props = defineProps<{
 type Field = 'home_score' | 'away_score';
 
 const prediction = computed(() => props.game.predictions?.[0]);
+
+const isFinished = computed(() => props.game.status === 'finished');
 
 const editing = ref(false);
 
@@ -52,7 +55,8 @@ const submit = () => {
     >
         <div class="flex items-center justify-between gap-2 font-['Doto'] text-[11px] font-bold uppercase tracking-[0.46px]">
             <span class="truncate text-[#8C8C8C]">{{ game.competition?.name }}</span>
-            <span class="shrink-0 text-[#8C8C8C]">
+            <span v-if="isFinished" class="shrink-0 text-[#8C8C8C]">Terminé · {{ formatDate(game.kickoff_at) }}</span>
+            <span v-else class="shrink-0 text-[#8C8C8C]">
                 Coup d'envoi <span class="text-[#C8F25C]">{{ formatDate(game.kickoff_at) }}</span>
             </span>
         </div>
@@ -66,7 +70,22 @@ const submit = () => {
                 <span class="w-full truncate font-['Barlow_Condensed'] text-[13px] font-bold uppercase">{{ game.home_team }}</span>
             </div>
 
-            <div class="flex flex-col items-center gap-1">
+            <div v-if="isFinished" class="flex flex-col items-center gap-1.5">
+                <span class="font-['Doto'] text-[10px] font-bold uppercase tracking-[0.46px] text-[#8C8C8C]">Score final</span>
+                <div class="flex items-center gap-2 font-['Doto'] text-[24px] font-black">
+                    <span>{{ game.home_score }}</span>
+                    <span class="font-['Barlow_Condensed'] text-xl text-[#8C8C8C]">:</span>
+                    <span>{{ game.away_score }}</span>
+                </div>
+                <div class="flex items-center gap-2 font-['Barlow_Condensed'] text-[13px] font-semibold text-[#8C8C8C]">
+                    <span>
+                        Ton prono <span class="text-[#F2F2F2]">{{ prediction?.home_score }} : {{ prediction?.away_score }}</span>
+                    </span>
+                    <PointsBadge :points="prediction?.points ?? 0" />
+                </div>
+            </div>
+
+            <div v-else class="flex flex-col items-center gap-1">
                 <span class="font-['Doto'] text-[10px] font-bold uppercase tracking-[0.46px] text-[#8C8C8C]">Ton prono</span>
 
                 <div v-if="editing" class="flex items-start gap-2">
@@ -153,14 +172,16 @@ const submit = () => {
             </div>
         </div>
 
-        <div v-if="editing" class="flex gap-2">
-            <ActionButton variant="muted" @click="cancel">Annuler</ActionButton>
-            <ActionButton variant="primary" :disabled="form.processing" @click="submit">Valider mon prono</ActionButton>
-        </div>
+        <template v-if="!isFinished">
+            <div v-if="editing" class="flex gap-2">
+                <ActionButton variant="muted" @click="cancel">Annuler</ActionButton>
+                <ActionButton variant="primary" :disabled="form.processing" @click="submit">Valider mon prono</ActionButton>
+            </div>
 
-        <div v-else class="mx-auto flex w-1/2">
-            <ActionButton v-if="prediction" variant="muted" @click="editing = true">Modifier</ActionButton>
-            <ActionButton v-else variant="primary" @click="editing = true">Pronostiquer</ActionButton>
-        </div>
+            <div v-else class="mx-auto flex w-1/2">
+                <ActionButton v-if="prediction" variant="muted" @click="editing = true">Modifier</ActionButton>
+                <ActionButton v-else variant="primary" @click="editing = true">Pronostiquer</ActionButton>
+            </div>
+        </template>
     </div>
 </template>

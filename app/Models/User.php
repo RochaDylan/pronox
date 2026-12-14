@@ -63,4 +63,13 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Group::class, 'group_users')->withPivot('role', 'points');
     }
+
+    public function stats(): array
+    {
+        return [
+            'points' => $this->points,
+            'rank' => User::where('points', '>', $this->points)->count() + 1,
+            'exactScore' => $this->predictions()->where('points', 10)->count(),
+        ];
+    }
 }

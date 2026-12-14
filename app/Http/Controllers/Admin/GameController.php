@@ -111,8 +111,6 @@ class GameController extends Controller
     public function sync()
     {
         Artisan::call('games:sync');
-
-
         return back();
     }
 }

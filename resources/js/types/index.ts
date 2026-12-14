@@ -44,6 +44,7 @@ export interface User {
         role: 'admin' | 'member';
         points: number;
     };
+    exactScore?: number;
 }
 
 export interface UserStats {
@@ -117,6 +118,7 @@ export interface Competition {
     name: string;
     country: string;
     games_count?: number;
+    points?: number;
 }
 
 export interface Paginated<T> {

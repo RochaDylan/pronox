@@ -26,6 +26,7 @@ const props = defineProps<{
     competitions: number;
     missingScore: number;
     postponed: number;
+    countGamesSync: number;
 }>();
 
 const todoCount = computed(() => props.missingScore + props.postponed);
@@ -123,7 +124,7 @@ const syncGames = () => {
                     Rien à traiter pour le moment.
                 </p>
 
-                <div class="flex border-t border-[#1f1f1f] py-3">
+                <div class="flex items-center justify-between gap-3 border-t border-[#1f1f1f] py-3">
                     <ActionButton :variant="isSynced ? 'success' : 'default'" :disabled="isSyncing" @click="syncGames">
                         <template v-if="isSynced">
                             <PhCheck :size="15" weight="bold" />
@@ -134,6 +135,9 @@ const syncGames = () => {
                             {{ isSyncing ? 'Synchronisation…' : 'Synchroniser les matchs' }}
                         </template>
                     </ActionButton>
+                    <span class="text-[13px] font-[Barlow_Condensed] font-medium text-[#8c8c8c]">
+                        <span class="font-semibold text-[#C8F25C]">{{ countGamesSync }}</span> matchs synchro
+                    </span>
                 </div>
             </section>
 

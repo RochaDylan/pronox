@@ -19,4 +19,9 @@ class Competition extends Model
     {
         return $this->hasMany(Game::class, 'competition_id');
     }
+
+    public function predictions()
+    {
+        return $this->hasManyThrough(Prediction::class, Game::class);
+    }
 }

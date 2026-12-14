@@ -7,6 +7,7 @@ use App\Services\FootballDataService;
 use App\Models\Game;
 use App\Models\Competition;
 use App\Services\PointsService;
+use Illuminate\Support\Facades\Cache;
 
 class SyncGames extends Command
 {
@@ -29,6 +30,7 @@ class SyncGames extends Command
      */
     public function handle(FootballDataService $api, PointsService $points)
     {
+        $countGames = 0;
         $codes = ['PL', 'CL', 'PD'];
         $status = [
             'SCHEDULED' => 'scheduled',
@@ -62,15 +64,21 @@ class SyncGames extends Command
                         'kickoff_at' => $match['utcDate'],
                         'status' => $status[$match['status']] ?? 'scheduled',
                         'competition_id' => $competition->id,
-                    ]
+                    ],
                 );
 
                 if ($game->status === 'finished' && $game->wasChanged(['home_score', 'away_score', 'status'])) {
                     $points->recalculate($game);
                 }
+
+                if ($game->wasChanged(['home_score', 'away_score', 'status']) || $game->wasRecentlyCreated) {
+                    $countGames++;
+                }
             }
+
 
             $this->info("Matchs synchronisés pour la compétition : {$competition->name}");
         }
+        Cache::put('countSync', $countGames);
     }
 }
