@@ -32,4 +32,9 @@ class Group extends Model
     {
         return $this->belongsTo(User::class, 'created_by');
     }
+
+    public function rank(int $points): int
+    {
+        return $this->users()->wherePivot('points', '>', $points)->count() + 1;
+    }
 }

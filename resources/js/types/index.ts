@@ -86,6 +86,7 @@ export interface Group {
     competition?: Competition;
     creator?: User;
     users?: User[];
+    position?: number;
 }
 
 export interface GameStats {

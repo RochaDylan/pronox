@@ -9,6 +9,8 @@ use App\Models\Competition;
 use App\Services\PointsService;
 use Illuminate\Support\Facades\Cache;
 
+use function PHPUnit\Framework\isEmpty;
+
 class SyncGames extends Command
 {
     /**
@@ -46,6 +48,11 @@ class SyncGames extends Command
         foreach ($codes as $code) {
             $matches = $api->getMatches($code);
 
+            if (empty($matches)) {
+                $this->warn("Aucun match récupéré pour {$code}");
+                continue;
+            }
+
             $competition = Competition::updateOrCreate(
                 ['api_id' => $matches[0]['competition']['id']],
                 ['name' => $matches[0]['competition']['name'], 'country' => $matches[0]['area']['name']]
@@ -59,8 +66,8 @@ class SyncGames extends Command
                         'away_team' => $match['awayTeam']['name'],
                         'home_team_logo' => $match['homeTeam']['crest'],
                         'away_team_logo' => $match['awayTeam']['crest'],
-                        'home_score' => $match['score']['fullTime']['home'],
-                        'away_score' => $match['score']['fullTime']['away'],
+                        'home_score' => $match['score']['regularTime']['home'] ?? $match['score']['fullTime']['home'],
+                        'away_score' => $match['score']['regularTime']['away'] ?? $match['score']['fullTime']['away'],
                         'kickoff_at' => $match['utcDate'],
                         'status' => $status[$match['status']] ?? 'scheduled',
                         'competition_id' => $competition->id,

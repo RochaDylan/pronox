@@ -88,4 +88,42 @@ describe('Synchronisation des matchs', function () {
         expect($prediction->refresh()->points)->toBe(10);
         expect($user->refresh()->points)->toBe(10);
     });
+
+    it('garde le score à 90 minutes quand il y a prolongations', function () {
+        Http::fake([
+            '*/competitions/*/matches' => Http::response([
+                'matches' => [
+                    [
+                        'id' => 100,
+                        'competition' => ['id' => 2001, 'name' => 'UEFA Champions League'],
+                        'area' => ['name' => 'Europe'],
+                        'homeTeam' => ['name' => 'Arsenal FC', 'crest' => 'arsenal.png'],
+                        'awayTeam' => ['name' => 'Chelsea FC', 'crest' => 'chelsea.png'],
+                        'score' => [
+                            'duration' => 'EXTRA_TIME',
+                            'fullTime' => ['home' => 2, 'away' => 1],
+                            'regularTime' => ['home' => 1, 'away' => 1],
+                        ],
+                        'utcDate' => '2026-12-20T15:00:00Z',
+                        'status' => 'FINISHED',
+                    ],
+                ],
+            ]),
+        ]);
+
+        artisan('games:sync');
+
+        assertDatabaseHas('games', ['api_id' => 100, 'home_score' => 1, 'away_score' => 1]);
+    });
+
+    it('ne plante pas si l\'API répond en erreur', function () {
+        Http::fake([
+            '*/competitions/*/matches' => Http::response(null, 500),
+        ]);
+
+        artisan('games:sync')->assertSuccessful();
+
+        assertDatabaseCount('games', 0);
+        assertDatabaseCount('competitions', 0);
+    });
 });
