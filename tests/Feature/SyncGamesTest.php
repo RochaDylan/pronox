@@ -3,6 +3,7 @@
 use App\Models\Game;
 use App\Models\Prediction;
 use App\Models\User;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
@@ -125,5 +126,13 @@ describe('Synchronisation des matchs', function () {
 
         assertDatabaseCount('games', 0);
         assertDatabaseCount('competitions', 0);
+    });
+
+    it('ne plante pas si l\'API est injoignable', function () {
+        Http::fake(fn () => throw new ConnectionException('Délai dépassé'));
+
+        artisan('games:sync')->assertSuccessful();
+
+        assertDatabaseCount('games', 0);
     });
 });

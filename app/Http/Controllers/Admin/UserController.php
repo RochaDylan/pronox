@@ -41,7 +41,7 @@ class UserController extends Controller
     {
         $exactScore = $user->predictions()->where('points', 10)->count();
         $totalPredictions = $user->predictions()->count();
-        $rank = User::where('points', '>', $user->points)->count() + 1;
+        $rank = User::where('role', '!=', 'admin')->where('points', '>', $user->points)->count() + 1;
         $lastPredictions = $user->predictions()->with('game')->orderByDesc('created_at')->take(5)->get();
 
         $groups = $user->groups;

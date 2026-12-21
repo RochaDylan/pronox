@@ -68,7 +68,7 @@ class User extends Authenticatable
     {
         return [
             'points' => $this->points,
-            'rank' => User::where('points', '>', $this->points)->count() + 1,
+            'rank' =>  $this->where('role', '!=', 'admin')->where('points', '>', $this->points)->count() + 1,
             'exactScore' => $this->predictions()->where('points', 10)->count(),
         ];
     }
