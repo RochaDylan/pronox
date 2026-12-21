@@ -5,7 +5,7 @@ import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import { getInitials } from '@/composables/useInitials';
 import type { User } from '@/types';
 import { router, usePage } from '@inertiajs/vue3';
-import { PhInfo, PhTrash } from '@phosphor-icons/vue';
+import { PhInfo, PhTrash, PhUserMinus, PhUserPlus } from '@phosphor-icons/vue';
 import { ref } from 'vue';
 
 const props = defineProps<{
@@ -20,6 +20,11 @@ const deleteUser = () => {
     router.delete(route('admin.users.destroy', { user: props.user.id }), {
         preserveScroll: true,
     });
+};
+
+const roles = { admin: 'user', user: 'admin' };
+const toggleRole = () => {
+    router.patch(route('admin.users.update', { user: props.user.id }), { role: roles[props.user.role] }, { preserveScroll: true });
 };
 </script>
 
@@ -46,6 +51,19 @@ const deleteUser = () => {
                 <PhInfo :size="17" weight="bold" />
                 Détails du joueur
             </ActionMenuItem>
+            <div v-if="user.role === 'admin'">
+                <ActionMenuItem @select="toggleRole">
+                    <PhUserMinus :size="17" weight="bold" />
+                    Démote admin
+                </ActionMenuItem>
+            </div>
+
+            <div v-else>
+                <ActionMenuItem @select="toggleRole">
+                    <PhUserPlus :size="17" weight="bold" />
+                    Rendre admin
+                </ActionMenuItem>
+            </div>
 
             <ActionMenuItem danger @select="confirmOpen = true">
                 <PhTrash :size="17" weight="bold" />

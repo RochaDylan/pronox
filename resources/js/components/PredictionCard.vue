@@ -42,7 +42,8 @@ const submit = () => {
     form.post(route('user.games.prediction', { game: props.game.id }), {
         preserveScroll: true,
         onSuccess: () => {
-            ((editing.value = false), form.defaults());
+            editing.value = false;
+            form.defaults();
         },
     });
 };

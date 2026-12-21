@@ -16,7 +16,7 @@ const props = defineProps<{
 
 const styles = {
     active: 'bg-[#C8F25C] text-[#0A0A0A] border-[#C8F25C]',
-    inactive: 'bg-[#0A0A0A] text-[#F2F2F2] border-[#2E2E2E]',
+    inactive: 'bg-transparent text-[#F2F2F2] border-[#262626]',
 };
 
 const href = (key: string) => route(props.routeName, { ...props.params, [props.paramName ?? 'status']: key });
@@ -29,7 +29,7 @@ const href = (key: string) => route(props.routeName, { ...props.params, [props.p
             :key="tab.key"
             :href="href(tab.key)"
             preserve-scroll
-            class="shrink-0 whitespace-nowrap rounded-[6px] border p-3 font-['Barlow_Condensed'] text-[15px] font-bold"
+            class="flex h-[30px] shrink-0 items-center whitespace-nowrap rounded-[5px] border px-4 font-['Barlow_Condensed'] text-[13px] font-bold uppercase tracking-[0.44px]"
             :class="styles[tab.key === active ? 'active' : 'inactive']"
         >
             {{ tab.label }}
