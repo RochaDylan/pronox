@@ -49,8 +49,8 @@ const tabStyles = {
                     <span class="font-['Barlow_Condensed'] text-[15px] font-medium text-[#8C8C8C]">{{ groupsOfUser.length }} groupes</span>
                 </div>
 
-                <!-- À toi : v-for sur les groupes du joueur (:key = id) -->
-                <div
+                <Link
+                    :href="route('user.ranking.group', { group: group.id })"
                     v-for="group in groupsOfUser"
                     :key="group.id"
                     class="flex items-center gap-3 rounded-[10px] border border-[#262626] bg-[#131313] px-4 py-4"
@@ -76,7 +76,7 @@ const tabStyles = {
                     </div>
 
                     <PhCaretRight :size="16" weight="bold" class="shrink-0 text-[#8C8C8C]" />
-                </div>
+                </Link>
 
                 <p
                     v-if="groupsOfUser.length === 0"

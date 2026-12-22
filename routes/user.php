@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', 'verified', 'can:user'])->prefix('user')->name('user.')->group(function () {
     Route::get('/games', [GameController::class, 'index'])->name('games');
     Route::get('/ranking', [RankingController::class, 'index'])->name('ranking');
+    Route::get('/ranking/groups/{group}', [RankingController::class, 'show'])->name('ranking.group');
     Route::get('/groups', fn() => Inertia::render('User/Groups'))->name('groups');
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
 
